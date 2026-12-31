@@ -1,0 +1,6 @@
+.town3d .game-canvas canvas{display:block}
+.town3d-overlay{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:#111d32e6;z-index:2}
+.town3d-overlay progress{width:min(280px,70vw);accent-color:#f0d18b}
+.town3d-overlay button{background:#f0d18b;color:#27304b;border:0;border-radius:12px;font-weight:800;padding:12px 20px;cursor:pointer}
+.town3d-overlay a{display:block;margin-top:14px;color:#f7d38e}
+.town3d-stats{position:absolute;top:calc(72px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left));font-size:11px;background:#1c3244d9;padding:6px 10px;border-radius:8px;pointer-events:none}
