@@ -1,0 +1,17 @@
+{
+  "name": "aetheria",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @aetheria/web",
+    "build": "npm run build -w @aetheria/web",
+    "typecheck": "npm run typecheck -w @aetheria/web",
+    "test": "npm run test -w @aetheria/web",
+    "lint": "npm run lint -w @aetheria/web"
+  }
+}
