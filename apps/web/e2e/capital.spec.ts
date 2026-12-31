@@ -49,3 +49,20 @@ test('joystick drag moves knob and release returns it to neutral', async ({ page
   await page.mouse.up();
   await expect(page.locator('.joystick-knob')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
 });
+
+test('joystick resets when browser loses focus', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Mobile control regression');
+  await page.goto('/');
+  const pad = page.getByLabel('Movement joystick');
+  const bounds = await pad.boundingBox();
+  expect(bounds).not.toBeNull();
+  const x = bounds!.x + bounds!.width / 2;
+  const y = bounds!.y + bounds!.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 25, y, { steps: 4 });
+  await expect(page.locator('.joystick-knob')).not.toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await expect(page.locator('.joystick-knob')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
+  await page.mouse.up();
+});
