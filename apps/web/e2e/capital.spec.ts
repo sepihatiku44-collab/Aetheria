@@ -167,3 +167,31 @@ test('mobile repeated rotation preserves a single canvas and usable controls', a
     await expect(page.locator('.joystick-knob')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
   }
 });
+
+test('mobile HUD and dialogue remain inside small portrait and landscape viewports', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Mobile safe-area layout regression');
+  for (const viewport of [{ width: 375, height: 667 }, { width: 667, height: 375 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    await expect(page.locator('canvas')).toBeVisible();
+    const hud = page.locator('.hud');
+    await expect(hud).toBeVisible();
+    const hudInside = await hud.evaluate(element => {
+      const rect = element.getBoundingClientRect();
+      return rect.left >= 0 && rect.top >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight;
+    });
+    expect(hudInside).toBe(true);
+    await page.getByRole('button', { name: 'TALK' }).tap();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    const button = page.getByRole('button', { name: /Continue/ });
+    await expect(button).toBeVisible();
+    const buttonInside = await button.evaluate(element => {
+      const rect = element.getBoundingClientRect();
+      return rect.left >= 0 && rect.top >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight;
+    });
+    expect(buttonInside).toBe(true);
+    await button.tap();
+    await expect(dialog).toHaveCount(0);
+  }
+});
