@@ -140,3 +140,30 @@ test('mobile pointer cancellation clears joystick movement', async ({ page, isMo
   await page.mouse.up();
   await expect(knob).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
 });
+
+test('mobile repeated rotation preserves a single canvas and usable controls', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Mobile repeated orientation regression');
+  await page.goto('/');
+  for (const viewport of [
+    { width: 393, height: 852 },
+    { width: 852, height: 393 },
+    { width: 393, height: 852 },
+    { width: 852, height: 393 }
+  ]) {
+    await page.setViewportSize(viewport);
+    await expect(page.locator('canvas')).toHaveCount(1);
+    await expect(page.locator('canvas')).toBeVisible();
+    await expect(page.getByLabel('Movement joystick')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'TALK' })).toBeVisible();
+    const geometry = await page.evaluate(() => {
+      const controls = [document.querySelector('.joystick'), document.querySelector('.interact')];
+      return controls.every(element => {
+        if (!element) return false;
+        const rect = element.getBoundingClientRect();
+        return rect.left >= 0 && rect.top >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight;
+      });
+    });
+    expect(geometry).toBe(true);
+    await expect(page.locator('.joystick-knob')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
+  }
+});
