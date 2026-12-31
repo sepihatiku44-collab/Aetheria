@@ -67,3 +67,16 @@ test('joystick resets when browser loses focus', async ({ page, isMobile }) => {
   await expect(page.locator('.joystick-knob')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
   await page.mouse.up();
 });
+
+test('mobile TALK opens and closes nearby NPC dialogue', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Mobile touch interaction regression');
+  await page.goto('/');
+  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.getByText('Aetheria Capital · Plaza')).toBeVisible();
+  await page.getByRole('button', { name: 'TALK' }).tap();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('Mira the Merchant');
+  await page.getByRole('button', { name: /Continue/ }).tap();
+  await expect(dialog).toHaveCount(0);
+});
