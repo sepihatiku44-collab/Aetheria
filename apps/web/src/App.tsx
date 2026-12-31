@@ -15,8 +15,17 @@ export default function App() {
   useEffect(() => {
     const unsubs = [subscribe('dialogue',setDialogue),subscribe('location',setLocation)];
     if (pad.current && knob.current) stick.current = new VirtualJoystick(pad.current,knob.current);
-    if (container.current) game.current = mountGame(container.current,()=>stick.current);
-    return () => { unsubs.forEach(fn=>fn()); game.current?.destroy(true); game.current=null; stick.current?.destroy(); stick.current=null; };
+    // Defer Phaser creation to the next frame so React StrictMode's
+    // setup/cleanup/setup cycle cannot create two asynchronous canvases.
+    const frame = window.requestAnimationFrame(() => {
+      if (container.current) game.current = mountGame(container.current,()=>stick.current);
+    });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      unsubs.forEach(fn=>fn());
+      game.current?.destroy(true); game.current=null;
+      stick.current?.destroy(); stick.current=null;
+    };
   },[]);
   function scene(): CapitalScene | null {
     const s=game.current?.scene.getScene('Capital');
