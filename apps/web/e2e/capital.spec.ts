@@ -80,3 +80,26 @@ test('mobile TALK opens and closes nearby NPC dialogue', async ({ page, isMobile
   await page.getByRole('button', { name: /Continue/ }).tap();
   await expect(dialog).toHaveCount(0);
 });
+
+test('mobile portrait and landscape keep controls within viewport without page scrolling', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Mobile viewport regression');
+  for (const viewport of [{ width: 393, height: 852 }, { width: 852, height: 393 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    await expect(page.locator('canvas')).toBeVisible();
+    const result = await page.evaluate(() => {
+      const controls = [document.querySelector('.joystick'), document.querySelector('.interact')];
+      const rects = controls.map(element => element?.getBoundingClientRect());
+      return {
+        viewportWidth: window.innerWidth,
+        viewportHeight: window.innerHeight,
+        scrollWidth: document.documentElement.scrollWidth,
+        scrollHeight: document.documentElement.scrollHeight,
+        controlsInside: rects.every(rect => !!rect && rect.left >= 0 && rect.top >= 0 && rect.right <= window.innerWidth && rect.bottom <= window.innerHeight)
+      };
+    });
+    expect(result.controlsInside).toBe(true);
+    expect(result.scrollWidth).toBeLessThanOrEqual(result.viewportWidth);
+    expect(result.scrollHeight).toBeLessThanOrEqual(result.viewportHeight);
+  }
+});
