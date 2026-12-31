@@ -32,3 +32,20 @@ test('mobile joystick and TALK are present', async ({ page, isMobile }) => {
   await expect(page.getByLabel('Movement joystick')).toBeVisible();
   await expect(page.getByRole('button', { name: 'TALK' })).toBeVisible();
 });
+
+test('joystick drag moves knob and release returns it to neutral', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Mobile control regression');
+  await page.goto('/');
+  const pad = page.getByLabel('Movement joystick');
+  await expect(pad).toBeVisible();
+  const bounds = await pad.boundingBox();
+  expect(bounds).not.toBeNull();
+  const x = bounds!.x + bounds!.width / 2;
+  const y = bounds!.y + bounds!.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 25, y, { steps: 4 });
+  await expect(page.locator('.joystick-knob')).not.toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
+  await page.mouse.up();
+  await expect(page.locator('.joystick-knob')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
+});
