@@ -127,15 +127,16 @@ test('mobile pointer cancellation clears joystick movement', async ({ page, isMo
   await page.goto('/');
   const pad = page.getByLabel('Movement joystick');
   await expect(pad).toBeVisible();
-  await pad.evaluate(element => {
-    const rect = element.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    element.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 77, clientX: centerX, clientY: centerY }));
-    element.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 77, clientX: centerX + 30, clientY: centerY }));
-  });
+  const bounds = await pad.boundingBox();
+  expect(bounds).not.toBeNull();
+  const x = bounds!.x + bounds!.width / 2;
+  const y = bounds!.y + bounds!.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 30, y, { steps: 3 });
   const knob = page.locator('.joystick-knob');
   await expect(knob).not.toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
-  await pad.evaluate(element => element.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: 77 })));
+  await pad.evaluate(element => element.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: 1 })));
+  await page.mouse.up();
   await expect(knob).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
 });
