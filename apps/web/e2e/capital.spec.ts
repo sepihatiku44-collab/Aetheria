@@ -14,11 +14,11 @@ test('interaction opens and closes NPC dialogue', async ({ page, isMobile }) => 
   test.skip(isMobile, 'Keyboard interaction test; touch is covered by separate test');
   await page.goto('/');
   await expect(page.locator('canvas')).toBeVisible();
-  // Initial spawn: (21,19) tiles. Mira is (20,18); move north ~2 seconds.
-  await page.keyboard.down('w');
-  await page.waitForTimeout(600);
-  await page.keyboard.up('w');
-  await page.keyboard.press('e');
+  // Spawn (21,19) is already within 115px of Mira (20,18); avoid timing-dependent movement.
+  await expect(page.getByText('Aetheria Capital · Plaza')).toBeVisible();
+  await page.keyboard.down('e');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.up('e');
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByRole('button', { name: /Continue/ })).toBeVisible();
   await page.getByRole('button', { name: /Continue/ }).click();
