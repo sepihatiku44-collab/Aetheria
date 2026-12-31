@@ -34,6 +34,8 @@ export class VirtualJoystick {
     pad.addEventListener('pointercancel', this.onUp);
     pad.addEventListener('lostpointercapture', this.onUp);
     window.addEventListener('blur', this.reset);
+    window.addEventListener('resize', this.reset);
+    window.addEventListener('orientationchange', this.reset);
     document.addEventListener('visibilitychange', this.onVisibility);
   }
   read(): Point { return { ...this.value }; }
@@ -44,6 +46,8 @@ export class VirtualJoystick {
     this.pad.removeEventListener('pointercancel', this.onUp);
     this.pad.removeEventListener('lostpointercapture', this.onUp);
     window.removeEventListener('blur', this.reset);
+    window.removeEventListener('resize', this.reset);
+    window.removeEventListener('orientationchange', this.reset);
     document.removeEventListener('visibilitychange', this.onVisibility);
     this.reset();
   }
