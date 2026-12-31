@@ -6,8 +6,8 @@ Updated: 2026-12-31. No deployment or merge authorized.
 - Direction: 8 unique compass sectors, diagonal normalized, analog input magnitude retained.
 - P1 boundary: no multiplayer or premium payment implementation.
 - GitHub Actions: npm install, TypeScript/lint, unit tests, Vite production build, Playwright Chromium desktop/mobile emulation and desktop WebKit.
-- Browser E2E: boot, exactly one canvas, keyboard NPC dialogue, joystick drag/release, window blur reset; mobile TALK interaction test added and pending CI.
-- CI verified PASS for commit `46fe0a40`; newer commit must be verified independently.
+- Browser E2E: boot, exactly one canvas, keyboard NPC dialogue, joystick drag/release, window blur reset, mobile TALK, pointercancel, viewport resize, portrait/landscape and four consecutive orientation changes.
+- CI verified PASS for commit `dd7cc65f` (GitHub Actions run 52976915859); newer commits must be verified independently.
 - Important: current `lint` script performs TypeScript validation, **not ESLint**. A real lint configuration remains a follow-up.
 
 ## Manual desktop browser matrix (not yet executed)
@@ -21,7 +21,16 @@ Updated: 2026-12-31. No deployment or merge authorized.
 - [ ] Repeated scene/app mounts do not leak event listeners.
 - [ ] Resize/orientation and reduced-motion settings remain usable.
 
-## Physical mobile QA (not yet executed)
+## iPhone safe-area and physical mobile QA (not yet executed)
+- Safe-area CSS currently uses `env(safe-area-inset-*)` for HUD and mobile controls; the HTML viewport sets `viewport-fit=cover`. Automated viewport geometry does **not** simulate a real notch, Dynamic Island or home indicator.
+- [ ] iPhone portrait: verify HUD is below status bar / Dynamic Island; joystick and TALK are above home indicator.
+- [ ] iPhone landscape: verify joystick and TALK avoid left/right sensor and gesture exclusion areas.
+- [ ] Rotate portrait → landscape → portrait while holding joystick; confirm movement immediately stops and knob recenters.
+- [ ] Interrupt touch using Control Center, app switch or incoming notification; confirm no stuck movement.
+- [ ] Open/close NPC dialogue in both orientations; verify text and Continue button remain reachable.
+- [ ] Confirm viewport does not overflow at increased text size / Display Zoom where supported.
+- [ ] Capture portrait and landscape screenshots showing UI boundaries, plus Safari console logs if failures occur.
+
 - [ ] iPhone Safari: touch joystick captures/release/cancel without sticking.
 - [ ] Android Chrome: joystick, TALK, dialogue and camera function.
 - [ ] iPhone safe-area and landscape/portrait UI do not overlap.
