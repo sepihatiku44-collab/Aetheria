@@ -103,3 +103,39 @@ test('mobile portrait and landscape keep controls within viewport without page s
     expect(result.scrollHeight).toBeLessThanOrEqual(result.viewportHeight);
   }
 });
+
+test('mobile joystick returns to neutral on orientation resize while held', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Mobile orientation stability regression');
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.goto('/');
+  const pad = page.getByLabel('Movement joystick');
+  await expect(pad).toBeVisible();
+  const bounds = await pad.boundingBox();
+  expect(bounds).not.toBeNull();
+  await page.mouse.move(bounds!.x + bounds!.width / 2, bounds!.y + bounds!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(bounds!.x + bounds!.width / 2 + 30, bounds!.y + bounds!.height / 2, { steps: 3 });
+  const knob = page.locator('.joystick-knob');
+  await expect(knob).not.toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
+  await page.setViewportSize({ width: 852, height: 393 });
+  await expect(knob).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
+  await page.mouse.up();
+});
+
+test('mobile pointer cancellation clears joystick movement', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Mobile pointer cancellation regression');
+  await page.goto('/');
+  const pad = page.getByLabel('Movement joystick');
+  await expect(pad).toBeVisible();
+  await pad.evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    element.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 77, clientX: centerX, clientY: centerY }));
+    element.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 77, clientX: centerX + 30, clientY: centerY }));
+  });
+  const knob = page.locator('.joystick-knob');
+  await expect(knob).not.toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
+  await pad.evaluate(element => element.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: 77 })));
+  await expect(knob).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
+});
