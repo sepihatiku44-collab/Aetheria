@@ -5,6 +5,7 @@ test('Capital boots with canvas, HUD and no runtime page errors', async ({ page 
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/');
   await expect(page.locator('canvas')).toBeVisible({ timeout: 20000 });
+  await expect(page.locator('canvas')).toHaveCount(1);
   await expect(page.locator('.brand')).toBeVisible();
   await expect(page.getByText('Aetheria Capital · Plaza')).toBeVisible();
   expect(errors).toEqual([]);
