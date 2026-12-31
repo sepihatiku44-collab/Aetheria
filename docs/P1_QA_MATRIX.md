@@ -5,7 +5,9 @@ Updated: 2026-12-31. No deployment or merge authorized.
 - World geometry: expected dimensions, NPC roster, boundary/building collision, rectangle edge cases.
 - Direction: 8 unique compass sectors, diagonal normalized, analog input magnitude retained.
 - P1 boundary: no multiplayer or premium payment implementation.
-- GitHub Actions: npm install, TypeScript/lint, unit tests, Vite production build.
+- GitHub Actions: npm install, TypeScript/lint, unit tests, Vite production build, Playwright Chromium desktop/mobile emulation and desktop WebKit.
+- Browser E2E: boot, exactly one canvas, keyboard NPC dialogue, joystick drag/release, window blur reset; mobile TALK interaction test added and pending CI.
+- CI verified PASS for commit `46fe0a40`; newer commit must be verified independently.
 - Important: current `lint` script performs TypeScript validation, **not ESLint**. A real lint configuration remains a follow-up.
 
 ## Manual desktop browser matrix (not yet executed)
@@ -31,7 +33,9 @@ Updated: 2026-12-31. No deployment or merge authorized.
 - Character graphics are procedural placeholders with 8-direction facing, not authored 8-direction animation frames.
 - Capital is procedural geometry, not a Tiled JSON map or final licensed tileset.
 - NPC labels, fountain occlusion, collision around NPCs and interaction ergonomics need visual inspection.
-- No automated browser E2E or physical-device measurements yet.
+- Automated Playwright browser E2E exists; no physical-device measurements yet.
+- Desktop WebKit emulation is **not** proof of iPhone Safari physical compatibility.
+- Mobile Chromium emulation is **not** proof of Android physical compatibility.
 - No lockfile yet; dependency reproducibility should be improved before production.
 - P1 cannot be signed off until browser and device QA evidence is attached.
 
